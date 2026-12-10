@@ -503,4 +503,18 @@ def flatten(mesh: TriMesh, method: str = "arap", **kw) -> FlatResult:
     res = METHODS[method](mesh, **kw)
     if res.method != method:
         res.method = method
+    res.uv = unmirror(mesh, res.uv)
     return res
+
+
+def unmirror(mesh: TriMesh, uv: np.ndarray) -> np.ndarray:
+    """Flip v if the flattening is mirrored, i.e. if the 2D triangles run clockwise where the
+    3D faces run counter-clockwise around their normals. After this the template reads like
+    the 3D surface seen from the side its face normals point to; a mirrored template would be
+    cut the wrong way round."""
+    a, b, c = uv[mesh.F[:, 0]], uv[mesh.F[:, 1]], uv[mesh.F[:, 2]]
+    signed = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
+    if signed.sum() < 0:
+        uv = uv.copy()
+        uv[:, 1] *= -1
+    return uv

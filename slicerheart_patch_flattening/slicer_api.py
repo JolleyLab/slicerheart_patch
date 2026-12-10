@@ -53,7 +53,7 @@ def flatten_polydata(
     orientation (first point at the origin, second on the +u axis) so that the
     printed template keeps the surgeon's chosen landmarks.
     """
-    mesh = TriMesh.from_vtk(polydata, name="baffle").orient_consistently()
+    mesh = TriMesh.from_vtk(polydata, name="baffle").orient_consistently(outward_hint=_normal_hint(polydata))
     pins = None
     if fixed_points_world is not None:
         pins = closest_vertices(mesh, np.asarray(fixed_points_world, dtype=float))[:2]
@@ -86,3 +86,41 @@ def flatten_polydata(
 
 def available_methods() -> list[str]:
     return sorted(METHODS)
+
+
+def _normal_hint(polydata: vtk.vtkPolyData) -> np.ndarray | None:
+    """Mean point normal of the input, so that the flattened template is seen from the side
+    the input normals point to (the face orientation of the input may be inconsistent)."""
+    normals = polydata.GetPointData().GetNormals()
+    if normals is None or normals.GetNumberOfTuples() == 0:
+        return None
+    return vnp.vtk_to_numpy(normals).mean(axis=0)
+
+
+def surface_mesh(polydata: vtk.vtkPolyData) -> TriMesh:
+    """Consistently oriented TriMesh of a thin baffle surface, normals as in the input."""
+    return TriMesh.from_vtk(polydata, name="baffle").orient_consistently(outward_hint=_normal_hint(polydata))
+
+
+def flatten_polydata_with_cuts(polydata: vtk.vtkPolyData, cuts: list[dict], method: str = "arap"):
+    """Flatten a surface that is slit along relief cuts (see pattern.flatten_with_relief_cuts).
+
+    Returns (flat_polydata, cut_mesh, uv, applied_cuts, metrics). The flat polydata has the
+    connectivity of the cut mesh; its point array 'original_vertex_id' gives the vertex of
+    the uncut surface for each vertex, and it carries the same stretch arrays as
+    `flatten_polydata`. Cut paths are vertex ids of `surface_mesh(polydata)`.
+    """
+    from .pattern import flatten_with_relief_cuts
+
+    mesh = surface_mesh(polydata)
+    cut, uv, orig, applied = flatten_with_relief_cuts(mesh, cuts, method)
+    out = TriMesh(np.c_[uv, np.zeros(len(uv))], cut.F).to_vtk()
+    pv = per_vertex_stretch(cut, uv)
+    for k in ("s1", "s2", "area_ratio"):
+        arr = vnp.numpy_to_vtk(np.ascontiguousarray(pv[k]), deep=True)
+        arr.SetName("stretch_" + k if k != "area_ratio" else k)
+        out.GetPointData().AddArray(arr)
+    ids = vnp.numpy_to_vtk(np.ascontiguousarray(orig.astype(np.int64)), deep=True, array_type=vtk.VTK_ID_TYPE)
+    ids.SetName("original_vertex_id")
+    out.GetPointData().AddArray(ids)
+    return out, cut, uv, applied, distortion_metrics(cut, uv)
