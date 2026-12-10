@@ -65,11 +65,30 @@ def relief_cut_from_points(mesh: TriMesh, rim_point: np.ndarray, tip_point: np.n
     )
 
 
-def propose_relief_cuts(mesh: TriMesh, max_cuts: int = 2, min_angle_deg: float = 8.0) -> list[dict]:
+def propose_relief_cuts(
+    mesh: TriMesh,
+    max_cuts: int = 2,
+    min_angle_deg: float = 8.0,
+    max_error_pct: float | None = 8.0,
+    method: str = "arap",
+) -> list[dict]:
     """Relief cuts at the places of concentrated curvature. The neighbourhood radius grows
-    with the patch size (4 mm for an infant atrial baffle)."""
+    with the patch size (4 mm for an infant atrial baffle).
+
+    No cut is proposed if the surface flattens well without one: when the 95th percentile
+    of the edge length errors of the uncut pattern (`method`) is at most `max_error_pct`.
+    None proposes cuts wherever the curvature is high enough."""
+    if max_error_pct is not None and uncut_length_error_pct(mesh, method) <= max_error_pct:
+        return []
     radius = float(np.clip(0.12 * np.sqrt(mesh.area()), 3.0, 8.0))
     return recommend_darts(mesh, max_darts=max_cuts, radius_mm=radius, min_angle_deg=min_angle_deg)
+
+
+def uncut_length_error_pct(mesh: TriMesh, method: str = "arap") -> float:
+    """95th percentile of the edge length errors (%) of the surface flattened without cuts."""
+    from .metrics import distortion_metrics
+
+    return float(distortion_metrics(mesh, flatten(mesh, method).uv)["edge_rel_err_p95_abs_pct"])
 
 
 def flatten_with_relief_cuts(mesh: TriMesh, cuts: list[dict], method: str = "arap", **kw):

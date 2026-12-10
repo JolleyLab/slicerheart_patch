@@ -17,6 +17,7 @@ from slicerheart_patch_flattening.pattern import (
     pattern_diameters,
     propose_relief_cuts,
     relief_cut_from_points,
+    uncut_length_error_pct,
     write_pattern_dxf,
     write_pattern_pdf,
     write_pattern_svg,
@@ -131,6 +132,14 @@ def test_relief_cuts_reduce_distortion_of_a_deep_dome(metrics):
     metrics.record("dome_edge_err_p95_pct_no_cuts", base["edge_rel_err_p95_abs_pct"], direction="record")
     metrics.record("dome_edge_err_p95_pct_with_cuts", after["edge_rel_err_p95_abs_pct"])
     assert after["edge_rel_err_p95_abs_pct"] < base["edge_rel_err_p95_abs_pct"]
+
+
+def test_no_relief_cuts_for_a_nearly_flat_patch():
+    mesh = slicer_api.surface_mesh(dome(radius=20.0, height=3.0))
+    assert uncut_length_error_pct(mesh) <= 8.0
+    assert propose_relief_cuts(mesh) == []
+    # Without the error limit the curvature alone decides
+    assert propose_relief_cuts(mesh, max_error_pct=None, min_angle_deg=1.0)
 
 
 def test_user_relief_cut():
