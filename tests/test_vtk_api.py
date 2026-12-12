@@ -1,4 +1,4 @@
-"""The vtkPolyData entry point used by the SlicerHeart Baffle Planner."""
+"""The vtkPolyData entry point."""
 
 import numpy as np
 import pytest
@@ -7,7 +7,7 @@ from conftest import rigid_distance
 from vtk.util import numpy_support as vnp
 
 from slicerheart_patch_flattening.geometric import METHODS, flatten
-from slicerheart_patch_flattening.slicer_api import available_methods, closest_vertices, flatten_polydata
+from slicerheart_patch_flattening.vtk_api import available_methods, closest_vertices, flatten_polydata
 
 
 def test_available_methods():

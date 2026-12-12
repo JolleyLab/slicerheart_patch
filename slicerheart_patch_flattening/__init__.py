@@ -7,5 +7,5 @@ from .geometric import METHODS, flatten
 from .mesh import TriMesh
 from .pipeline import DEFAULT_METHOD, flatten_recommended
 
-__version__ = "0.2.0"
+__version__ = "0.4.0"
 __all__ = ["DEFAULT_METHOD", "METHODS", "TriMesh", "flatten", "flatten_recommended"]

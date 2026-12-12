@@ -28,7 +28,7 @@ Study results are in [`reports/`](reports/); the summary comparing the three is
 - Developabilization: nearest developable baffle with the suture line fixed
 - Template export at 1:1 mm as SVG, DXF (laser cutter) and PDF, with suture-bite offset
 - Synthetic library of 30 pediatric baffle shapes, a random generator, and dataset v1 (100 k samples with ARAP/LSCM labels and physics-labelled shards, published as release assets; `scripts/generate_dataset.py`)
-- `slicer_api.flatten_polydata()`: the Baffle Planner interface (open `vtkPolyData` in, flattened `vtkPolyData` with stretch arrays out)
+- `vtk_api.flatten_polydata()`: the VTK interface (open `vtkPolyData` in, flattened `vtkPolyData` with stretch arrays out)
 - Benchmark script with Markdown/PDF report; tests run on every pull request
 
 ## Installation
@@ -65,10 +65,10 @@ export.write_svg("template.svg", outline, "baffle", suture_offset_mm=1.0)  # als
 uv = flatten(mesh, "cetm").uv  # any other method: lscm, membrane_stvk, cetm, ...
 ```
 
-From the Baffle Planner (or any VTK pipeline):
+From any VTK pipeline:
 
 ```python
-from slicerheart_patch_flattening.slicer_api import flatten_polydata
+from slicerheart_patch_flattening.vtk_api import flatten_polydata
 
 flat_polydata, result, metrics = flatten_polydata(baffle_polydata, "arap", fixed_points_world=pts)
 ```
@@ -92,7 +92,7 @@ python scripts/generate_dataset.py --out output/dataset --shard 0 --n 10000 --wo
 | `geometric/developabilize.py` | nearest developable surface (PyTorch L-BFGS) |
 | `metrics.py`, `uncertainty.py` | distortion, suture-line and size metrics; method spread, refinement sensitivity |
 | `pipeline.py` | `flatten_recommended` |
-| `export.py`, `slicer_api.py`, `clinical.py` | SVG/DXF/PDF export; Baffle Planner interface; loader for `clinical_baffles/` |
+| `export.py`, `vtk_api.py`, `clinical.py` | SVG/DXF/PDF export; `vtkPolyData` interface; loader for `clinical_baffles/` |
 | `library/` | synthetic shape generators and the 30-shape library |
 | `physics_ml/` | Warp membrane, forward inflation, adjoint inverse, random dataset generator |
 | `neural/` | surrogate data pipeline, model, training and scaling study |
@@ -122,7 +122,7 @@ uvx pre-commit run --all-files     # Ruff lint and format, typos
 
 About 200 tests run in half a minute on synthetic shapes (analytic surfaces of known curvature
 and the synthetic library): isometry on developable surfaces, invariance to the world coordinate
-system and mesh ordering, metrics on flattenings with known distortion, darts, the Slicer entry
+system and mesh ordering, metrics on flattenings with known distortion, darts, the VTK entry
 point, template export, and the Warp membrane track against closed-form energies and Hencky's
 pressurised membrane. Distortion numbers are also compared with `tests/metrics/baseline.json`
 so a method cannot silently get worse; see [tests/README.md](tests/README.md).
