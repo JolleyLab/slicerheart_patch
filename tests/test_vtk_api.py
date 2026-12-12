@@ -1,4 +1,4 @@
-"""The vtkPolyData entry point used by the SlicerHeart Baffle Planner."""
+"""The vtkPolyData entry point."""
 
 import numpy as np
 import pytest

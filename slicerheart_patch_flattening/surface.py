@@ -1,8 +1,7 @@
 """Baffle surface generation from a closed suture line and optional interior points.
 
-This is the surface model of the SlicerHeart Baffle Planner (Vigil et al. 2021), moved
-here so that baffles can be generated without Slicer (batch processing, regression tests):
-a triangulated unit disk is warped by a thin-plate spline that maps the disk rim onto the
+This is the surface model of Vigil et al. 2021, provided here so that baffles can be
+generated in batch processing and regression tests: a triangulated unit disk is warped by a thin-plate spline that maps the disk rim onto the
 suture line and the closest disk points onto the interior "surface points" that give the
 baffle its bulge.
 
@@ -18,9 +17,9 @@ from vtk.util import numpy_support as vnp
 
 DEFAULT_BOUNDARY_POINTS = 80
 DEFAULT_RADIAL_RESOLUTION = 60
-# vtkDelaunay2D merge tolerance (fraction of the disk's bounding box diagonal). The Baffle Planner used 0.01,
-# which merges about half of the rim points with the next ring; 0.002 keeps every rim point and still
-# removes the tiny triangles near the disk center.
+# vtkDelaunay2D merge tolerance (fraction of the disk's bounding box diagonal). The original implementation
+# used 0.01, which merges about half of the rim points with the next ring; 0.002 keeps every rim point and
+# still removes the tiny triangles near the disk center.
 DEFAULT_MERGE_TOLERANCE = 0.002
 
 
@@ -88,7 +87,7 @@ def tps_patch_surface(
         radius_scale: 1.0 makes the surface edge fit the curve; larger values extend it beyond.
         boundary_points: number of curve samples used as spline landmarks (and rim vertices).
         radial_resolution: number of vertex rings of the disk.
-        merge_tolerance: vtkDelaunay2D tolerance; 0.01 reproduces the Baffle Planner mesh exactly.
+        merge_tolerance: vtkDelaunay2D tolerance; 0.01 reproduces the mesh of the original implementation exactly.
 
     Returns:
         vtkPolyData with triangles and point normals; one boundary loop.
@@ -129,7 +128,7 @@ def tps_patch_surface(
 
 def thicken(polydata: vtk.vtkPolyData, positive_mm: float, negative_mm: float) -> vtk.vtkPolyData:
     """Closed shell from a thin surface: offset by `-negative_mm` along the normals, then
-    extruded by `positive_mm + negative_mm` (same as the Baffle Planner thickness)."""
+    extruded by `positive_mm + negative_mm` (the total thickness)."""
     if positive_mm <= 0 and negative_mm <= 0:
         out = vtk.vtkPolyData()
         out.DeepCopy(polydata)

@@ -54,7 +54,7 @@ def test_tps_surface_spans_the_curve_and_passes_through_surface_points(metrics):
     loop = mesh.boundary_loop()
     assert len(loop) == 80
     legacy = vtk_api.surface_mesh(tps_patch_surface(circle(20.0), np.array([[0.0, 0.0, 6.0]]), merge_tolerance=0.01))
-    assert len(legacy.boundary_loop()) < 80  # the Baffle Planner mesh merges rim points
+    assert len(legacy.boundary_loop()) < 80  # the original tolerance merges rim points
     r = np.linalg.norm(mesh.V[loop][:, :2], axis=1)
     np.testing.assert_allclose(r, 20.0, atol=0.6)
     np.testing.assert_allclose(mesh.V[:, 2].max(), 6.0, atol=0.3)

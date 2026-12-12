@@ -10,7 +10,7 @@ A pattern carries:
 
 `build_pattern` collects these from a flattened (and possibly cut) surface; the writers
 put them on a page at 1:1 scale: SVG, DXF (laser cutter) and PDF (paper, print at 100 %).
-The PDF writer has no dependencies so that it also runs inside Slicer.
+The PDF writer has no dependencies, so it runs wherever the package is installed.
 """
 
 from __future__ import annotations
