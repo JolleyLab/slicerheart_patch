@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from slicerheart_patch_flattening import slicer_api
+from slicerheart_patch_flattening import vtk_api
 from slicerheart_patch_flattening.geometric.methods import flatten
 from slicerheart_patch_flattening.mapping import (
     map_points_to_pattern,
@@ -50,10 +50,10 @@ def test_resample_closed_curve_is_equally_spaced():
 
 def test_tps_surface_spans_the_curve_and_passes_through_surface_points(metrics):
     pd = dome()
-    mesh = slicer_api.surface_mesh(pd)
+    mesh = vtk_api.surface_mesh(pd)
     loop = mesh.boundary_loop()
     assert len(loop) == 80
-    legacy = slicer_api.surface_mesh(tps_patch_surface(circle(20.0), np.array([[0.0, 0.0, 6.0]]), merge_tolerance=0.01))
+    legacy = vtk_api.surface_mesh(tps_patch_surface(circle(20.0), np.array([[0.0, 0.0, 6.0]]), merge_tolerance=0.01))
     assert len(legacy.boundary_loop()) < 80  # the Baffle Planner mesh merges rim points
     r = np.linalg.norm(mesh.V[loop][:, :2], axis=1)
     np.testing.assert_allclose(r, 20.0, atol=0.6)
@@ -75,7 +75,7 @@ def test_template_is_not_mirrored(method):
     outline = np.array([[0, 0, 0], [30, 0, 0], [30, 8, 0], [10, 8, 0], [10, 25, 0], [0, 25, 0]], float)
     dense = np.vstack([np.linspace(outline[i], outline[(i + 1) % 6], 12, endpoint=False) for i in range(6)])
     pd = tps_patch_surface(dense)
-    mesh = slicer_api.surface_mesh(pd)
+    mesh = vtk_api.surface_mesh(pd)
     for m in (mesh, type(mesh)(mesh.V, mesh.F[:, ::-1].copy())):
         uv = flatten(m, method).uv
         assert np.sum(signed_areas(uv, m.F)) > 0
@@ -88,8 +88,8 @@ def test_template_is_not_mirrored(method):
 
 def test_flatten_polydata_follows_input_normals():
     pd = dome()
-    flat, _, _ = slicer_api.flatten_polydata(pd, with_metrics=False)
-    mesh = slicer_api.surface_mesh(pd)
+    flat, _, _ = vtk_api.flatten_polydata(pd, with_metrics=False)
+    mesh = vtk_api.surface_mesh(pd)
     from vtk.util.numpy_support import vtk_to_numpy
 
     uv = vtk_to_numpy(flat.GetPoints().GetData())[:, :2]
@@ -100,7 +100,7 @@ def test_flatten_polydata_follows_input_normals():
 
 def test_mapping_round_trip():
     pd = dome(height=4.0)
-    mesh = slicer_api.surface_mesh(pd)
+    mesh = vtk_api.surface_mesh(pd)
     uv = flatten(mesh, "arap").uv
     P = mesh.V[[5, 100, 400, 900]] * 0.999
     Q = map_points_to_surface(mesh, uv, map_points_to_pattern(mesh, uv, P))
@@ -120,7 +120,7 @@ def test_pattern_diameters_of_ellipse():
 
 def test_relief_cuts_reduce_distortion_of_a_deep_dome(metrics):
     pd = dome(radius=15.0, height=10.0)
-    mesh = slicer_api.surface_mesh(pd)
+    mesh = vtk_api.surface_mesh(pd)
     base = distortion_metrics(mesh, flatten(mesh, "arap").uv)
     cuts = propose_relief_cuts(mesh, max_cuts=3)
     assert cuts and all(c["kind"] == "dart" for c in cuts)
@@ -135,7 +135,7 @@ def test_relief_cuts_reduce_distortion_of_a_deep_dome(metrics):
 
 
 def test_no_relief_cuts_for_a_nearly_flat_patch():
-    mesh = slicer_api.surface_mesh(dome(radius=20.0, height=3.0))
+    mesh = vtk_api.surface_mesh(dome(radius=20.0, height=3.0))
     assert uncut_length_error_pct(mesh) <= 8.0
     assert propose_relief_cuts(mesh) == []
     # Without the error limit the curvature alone decides
@@ -144,7 +144,7 @@ def test_no_relief_cuts_for_a_nearly_flat_patch():
 
 def test_user_relief_cut():
     pd = dome(radius=15.0, height=8.0)
-    mesh = slicer_api.surface_mesh(pd)
+    mesh = vtk_api.surface_mesh(pd)
     c = relief_cut_from_points(mesh, [15.0, 0, 0], [0, 0, 8.0])
     assert c["path"][0] == c["entry"] and c["path"][-1] == c["apex"]
     assert c["kind"] == "dart"
@@ -153,9 +153,7 @@ def test_user_relief_cut():
 
 def test_pattern_files(tmp_path):
     pd = dome(radius=15.0, height=8.0)
-    flat, cut, uv, applied, _ = slicer_api.flatten_polydata_with_cuts(
-        pd, propose_relief_cuts(slicer_api.surface_mesh(pd), 2)
-    )
+    flat, cut, uv, applied, _ = vtk_api.flatten_polydata_with_cuts(pd, propose_relief_cuts(vtk_api.surface_mesh(pd), 2))
     assert flat.GetPointData().GetArray("original_vertex_id") is not None
     pat = build_pattern(
         cut,

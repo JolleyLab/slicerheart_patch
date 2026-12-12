@@ -17,7 +17,7 @@ Workflows that repeat are written as skills in `.agents/skills/`. At present the
 
 ## Where code goes
 
-- `slicerheart_patch_flattening/` holds the package: `geometric/`, `physics_ml/` and `neural/` for the three approaches, with the shared mesh, metrics, export and Slicer interface modules beside them (see the module table in the README).
+- `slicerheart_patch_flattening/` holds the package: `geometric/`, `physics_ml/` and `neural/` for the three approaches, with the shared mesh, metrics, export and VTK interface modules beside them (see the module table in the README).
 - `scripts/` holds the command-line scripts (synthetic library, benchmark, dataset generation).
 - `reports/` holds the study reports; `results/` and `docs/figures/` hold the CSVs and figures of the committed benchmark run.
 - `clinical_baffles/` is the place for real baffles exported from the Baffle Planner (see its README).
