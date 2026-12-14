@@ -25,6 +25,7 @@ What is covered, by file:
 | `test_darts.py` | dart recommendation (none on developable shapes, darts on a cap, gussets on a saddle), mesh cutting (still a disk, area kept, perimeter grows by twice the cut), re-flattening reduces the suture-line mismatch |
 | `test_uncertainty.py` | rigid alignment, method spread (zero for rigidly moved copies), subdivision, refinement sensitivity |
 | `test_vtk_api.py` | the `vtkPolyData` entry point: arrays, fixed points as pins and template orientation, non-triangle input |
+| `test_baffle_planning.py` | baffle surface generation from a curve and surface points, templates that are not mirrored, mapping of points and curves between the surface and the template, proposed and user-defined relief cuts, pattern diameters, SVG/DXF/PDF cut patterns |
 | `test_export.py` | SVG/DXF/PDF templates in true millimetres, seam allowance offset, the recommended-template pipeline |
 | `test_physics_ml.py` | the Warp membrane track: StVK, neo-Hookean and HGO energies against closed forms, gradients against finite differences, the Warp flattening against the numpy membrane, zero-pressure and bending sanity, the pressurised circular membrane against Hencky's solution (centre deflection within 3 %), forward inflation and the adjoint gradient |
 | `test_dataset.py` | the synthetic dataset generator and sharded script, the shard loader and splits (the neural surrogate itself is work in progress and has no tests yet) |
