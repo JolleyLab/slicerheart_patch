@@ -1,4 +1,6 @@
-# slicerheart_patch_flattening
+# slicerheart_patch
+
+[![PyPI](https://img.shields.io/pypi/v/slicerheart_patch)](https://pypi.org/project/slicerheart_patch/)
 
 Flattening of 3D surgical patch and baffle surfaces into 2D cut templates, with error metrics,
 darting and template export, for [SlicerHeart](https://github.com/SlicerHeart/SlicerHeart)
@@ -8,7 +10,7 @@ virtual surgical planning (DORV baffles, Mustard/Senning baffles, PAPVR baffles,
 
 https://github.com/user-attachments/assets/6743556b-2460-4e40-983a-345ef8f40174
 
-Three approaches live in one package:
+Three approaches live in one package ([src/slicerheart_patch](src/slicerheart_patch)):
 
 | folder | approach | status |
 |---|---|---|
@@ -16,8 +18,8 @@ Three approaches live in one package:
 | `physics_ml/` | Warp membrane/shell with pressure and material models; forward inflation and adjoint inverse (template from a loaded target) | validated prototype, CPU/GPU |
 | `neural/` | learned surrogate (PyTorch) from a synthetic library: boundary curve + surface samples to template outline | feasibility study (Report 4): not recommended for unloaded flattening; candidate for amortising the physics inverse |
 
-Study results are in [`reports/`](reports/); the summary comparing the three is
-[`reports/00_summary_geometric_vs_physics_vs_neural.md`](reports/00_summary_geometric_vs_physics_vs_neural.md).
+Study results are in [`docs/reports/`](docs/reports/); the summary comparing the three is
+[`00_summary_geometric_vs_physics_vs_neural.md`](docs/reports/00_summary_geometric_vs_physics_vs_neural.md).
 
 ## Features
 
@@ -27,34 +29,25 @@ Study results are in [`reports/`](reports/); the summary comparing the three is
 - Darting: curvature-driven dart/gusset proposal, mesh slit, re-flatten
 - Developabilization: nearest developable baffle with the suture line fixed
 - Template export at 1:1 mm as SVG, DXF (laser cutter) and PDF, with suture-bite offset
-- Synthetic library of 30 pediatric baffle shapes, a random generator, and dataset v1 (100 k samples with ARAP/LSCM labels and physics-labelled shards, published as release assets; `scripts/generate_dataset.py`)
+- Synthetic library of 30 pediatric baffle shapes, a random generator, and dataset v1 (100 k samples with ARAP/LSCM labels and physics-labelled shards, published as release assets; `examples/generate_dataset.py`)
 - `vtk_api.flatten_polydata()`: the VTK interface (open `vtkPolyData` in, flattened `vtkPolyData` with stretch arrays out)
 - Benchmark script with Markdown/PDF report; tests run on every pull request
 
 ## Installation
 
 ```bash
-pip install git+https://github.com/JolleyLab/slicerheart_patch_flattening
+pip install slicerheart_patch
 # or, from a clone:
-pip install -e ".[ref,dev,physics,ml]"
+pip install -e ".[test,ref,physics,ml]"
 ```
 
-For development, [uv](https://docs.astral.sh/uv/) installs from the committed `uv.lock`:
-
-```bash
-uv sync --extra dev --extra ref --extra physics --extra ml
-```
-
-Dependencies: numpy, scipy, vtk, matplotlib, pandas, shapely, pygeodesic, tabulate. Optional:
-`libigl` (cross-checks), `warp-lang` (physics_ml), `torch` (neural, developabilize).
-
-In 3D Slicer: `slicer.util.pip_install("git+https://github.com/JolleyLab/slicerheart_patch_flattening")`.
+In 3D Slicer: `slicer.util.pip_install("slicerheart_patch")`.
 
 ## Usage
 
 ```python
-from slicerheart_patch_flattening import TriMesh, flatten, flatten_recommended
-from slicerheart_patch_flattening import export
+from slicerheart_patch import TriMesh, flatten, flatten_recommended
+from slicerheart_patch import export
 
 mesh = TriMesh.load("baffle.vtp")  # open, single-boundary triangle surface, mm
 r = flatten_recommended(mesh)  # ARAP template + metrics (+ darts if needed)
@@ -68,7 +61,7 @@ uv = flatten(mesh, "cetm").uv  # any other method: lscm, membrane_stvk, cetm, ..
 From any VTK pipeline:
 
 ```python
-from slicerheart_patch_flattening.vtk_api import flatten_polydata
+from slicerheart_patch.vtk_api import flatten_polydata
 
 flat_polydata, result, metrics = flatten_polydata(baffle_polydata, "arap", fixed_points_world=pts)
 ```
@@ -76,10 +69,10 @@ flat_polydata, result, metrics = flatten_polydata(baffle_polydata, "arap", fixed
 Command line:
 
 ```bash
-python scripts/build_library.py output/synthetic_library          # 30-shape synthetic library
-python -m slicerheart_patch_flattening.evaluate --library output/synthetic_library --out output/eval
-python scripts/run_benchmark.py --out output/benchmark             # everything + report.md / report.pdf
-python scripts/generate_dataset.py --out output/dataset --shard 0 --n 10000 --workers 4 --zip   # dataset shard
+python examples/build_library.py output/synthetic_library         # 30-shape synthetic library
+python -m slicerheart_patch.evaluate --library output/synthetic_library --out output/eval
+python examples/run_benchmark.py --out output/benchmark            # everything + report.md / report.pdf
+python examples/generate_dataset.py --out output/dataset --shard 0 --n 10000 --workers 4 --zip   # dataset shard
 ```
 
 ## Modules
@@ -92,7 +85,7 @@ python scripts/generate_dataset.py --out output/dataset --shard 0 --n 10000 --wo
 | `geometric/developabilize.py` | nearest developable surface (PyTorch L-BFGS) |
 | `metrics.py`, `uncertainty.py` | distortion, suture-line and size metrics; method spread, refinement sensitivity |
 | `pipeline.py` | `flatten_recommended` |
-| `export.py`, `vtk_api.py`, `clinical.py` | SVG/DXF/PDF export; `vtkPolyData` interface; loader for `clinical_baffles/` |
+| `export.py`, `vtk_api.py`, `clinical.py` | SVG/DXF/PDF export; `vtkPolyData` interface; loader for clinical cases (`tests/clinical/`) |
 | `library/` | synthetic shape generators and the 30-shape library |
 | `physics_ml/` | Warp membrane, forward inflation, adjoint inverse, random dataset generator |
 | `neural/` | surrogate data pipeline, model, training and scaling study |
@@ -100,25 +93,25 @@ python scripts/generate_dataset.py --out output/dataset --shard 0 --n 10000 --wo
 
 ## Reports
 
-- [00 Summary: geometric vs physics vs neural](reports/00_summary_geometric_vs_physics_vs_neural.md)
-- [01 Geometric methods, first benchmark](reports/01_geometric_methods_benchmark.md)
-- [02 Geometric methods, wider exploration, darting, developabilization](reports/02_geometric_methods_wider_exploration.md)
-- [03 Physics track: Warp membrane, pressurised forward model, adjoint inverse](reports/03_physics_ml_warp_membrane_and_inverse.md)
-- [04 Neural surrogate feasibility](reports/04_neural_surrogate_feasibility.md)
-- [05 Training on dataset v1 and roadmap for the inverse surrogate](reports/05_inverse_surrogate_roadmap.md)
-- Dataset v1 record format and provenance: [neural/DATASET.md](slicerheart_patch_flattening/neural/DATASET.md)
+- [00 Summary: geometric vs physics vs neural](docs/reports/00_summary_geometric_vs_physics_vs_neural.md)
+- [01 Geometric methods, first benchmark](docs/reports/01_geometric_methods_benchmark.md)
+- [02 Geometric methods, wider exploration, darting, developabilization](docs/reports/02_geometric_methods_wider_exploration.md)
+- [03 Physics track: Warp membrane, pressurised forward model, adjoint inverse](docs/reports/03_physics_ml_warp_membrane_and_inverse.md)
+- [04 Neural surrogate feasibility](docs/reports/04_neural_surrogate_feasibility.md)
+- [05 Training on dataset v1 and roadmap for the inverse surrogate](docs/reports/05_inverse_surrogate_roadmap.md)
+- Dataset v1 record format and provenance: [docs/DATASET.md](docs/DATASET.md)
 
-`results/` holds the CSVs and `docs/figures/` the figures of the committed benchmark run.
+- Notes on the two other tracks: [docs/PHYSICS_ML.md](docs/PHYSICS_ML.md), [docs/NEURAL_SURROGATE.md](docs/NEURAL_SURROGATE.md)
 
-## Testing
+`docs/results/` holds the CSVs and `docs/figures/` the figures of the committed benchmark run.
+
+## Development
 
 ```bash
-uv sync --extra dev
-uv run -m pytest
-uvx pre-commit run --all-files     # Ruff lint and format, typos
+pip install -e ".[test]"
+python -m pytest
+pre-commit run --all-files     # Ruff lint and format, typos (pip install pre-commit)
 ```
-
-`pip install -e ".[test]"` and `python -m pytest` work as well.
 
 About 200 tests run in half a minute on synthetic shapes (analytic surfaces of known curvature
 and the synthetic library): isometry on developable surfaces, invariance to the world coordinate
@@ -127,20 +120,31 @@ point, template export, and the Warp membrane track against closed-form energies
 pressurised membrane. Distortion numbers are also compared with `tests/metrics/baseline.json`
 so a method cannot silently get worse; see [tests/README.md](tests/README.md).
 
-GitHub Actions runs the tests on every pull request and push to `main` (Python 3.10, 3.12 and
-3.13 on Ubuntu, 3.12 on Windows and macOS, and the VTK version of the current 3D Slicer release)
-and attaches a quick benchmark report as an artifact; a `lint` job runs pre-commit. The `benchmark`
+GitHub Actions runs the tests on every pull request and push to `main` (Python 3.12 and 3.13
+on Ubuntu, 3.12 on Windows and macOS, and the VTK version of the current 3D Slicer release)
+and attaches a quick benchmark report as an artifact; a `lint` job runs pre-commit and a `build`
+job builds the sdist and the wheel. The `benchmark`
 workflow runs the full benchmark on demand and on every release and attaches
 `benchmark_report_<tag>.pdf` to the release.
 
+## Releasing
+
+Versions are derived from git tags. Publishing a GitHub release with a tag such as `v0.5.0`
+runs the tests, builds the sdist and wheel, and uploads them to PyPI
+([.github/workflows/publish.yml](.github/workflows/publish.yml)). Releases with other tags
+(`dataset-v1`) are not published.
+This requires a [PyPI trusted publisher](https://docs.pypi.org/trusted-publishers/) set up for
+project `slicerheart_patch`, repository `JolleyLab/slicerheart_patch`, workflow `publish.yml`,
+environment `pypi`.
+
 ## Clinical cases
 
-`clinical_baffles/` is the place for real baffles exported from the Baffle Planner (see its
-README); `evaluate.run_benchmark` runs on them unchanged.
+`tests/clinical/` is the place for real baffles exported from the Baffle Planner (see
+[tests/clinical/README.md](tests/clinical/README.md)); `evaluate.run_benchmark` runs on them unchanged.
 
 ## References
 
-See [REFERENCES.md](REFERENCES.md); every entry was verified against OpenAlex. Main ones: Vigil et al.
+See [docs/REFERENCES.md](docs/REFERENCES.md); every entry was verified against OpenAlex. Main ones: Vigil et al.
 2021 (Baffle Planner), Kizilski et al. 2025 (patch-planning validation, tolerances, darting),
 Levy et al. 2002 (LSCM), Liu et al. 2008 (ARAP), Springborn et al. 2008 (CETM), Sawhney & Crane 2017 (BFF).
 

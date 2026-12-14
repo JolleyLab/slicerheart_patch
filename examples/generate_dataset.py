@@ -1,22 +1,19 @@
 """Generate a sharded synthetic baffle dataset (geometry + ARAP/LSCM labels, optional physics labels).
 
-    python scripts/generate_dataset.py --out output/dataset --shard 3 --n 10000 --workers 4
-    python scripts/generate_dataset.py --out output/dataset --shard 0 --n 2500 --physics --workers 4
+    python examples/generate_dataset.py --out output/dataset --shard 3 --n 10000 --workers 4
+    python examples/generate_dataset.py --out output/dataset --shard 0 --n 2500 --physics --workers 4
 
 Shard s with n samples uses seeds (base_seed + 1000*s + worker) and sample ids s*n .. s*n+n-1,
 so any shard can be regenerated independently and bit-for-bit. Output: <out>/shard_<s>/sample_*.npz
-+ index.json, and <out>/shard_<s>.zip when --zip is given. Record format: neural/DATASET.md.
++ index.json, and <out>/shard_<s>.zip when --zip is given. Record format: docs/DATASET.md.
 """
 
 import argparse
 import json
 import os
 import shutil
-import sys
 import time
 from multiprocessing import Pool
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 PHYSICS_PRESSURES = [15.0, 30.0]  # mmHg (normal / high PA pressure, Kizilski et al. 2025)
 PHYSICS_MATERIALS = [  # placeholders until measured data are fitted
@@ -27,12 +24,12 @@ PHYSICS_MATERIALS = [  # placeholders until measured data are fitted
 
 def _work(args):
     out_dir, n, seed, start, physics, h = args
-    from slicerheart_patch_flattening.physics_ml.synthetic_dataset import make_dataset
+    from slicerheart_patch.physics_ml.synthetic_dataset import make_dataset
 
     mats = None
     pressures = None
     if physics:
-        from slicerheart_patch_flattening.physics_ml.warp_membrane import Material
+        from slicerheart_patch.physics_ml.warp_membrane import Material
 
         mats = [Material(**{k: v for k, v in m.items() if k != "name"}) for m in PHYSICS_MATERIALS]
         pressures = PHYSICS_PRESSURES
@@ -76,7 +73,7 @@ def main():
         physics=a.physics,
         pressures_mmhg=PHYSICS_PRESSURES if a.physics else None,
         materials=PHYSICS_MATERIALS if a.physics else None,
-        generator="slicerheart_patch_flattening.physics_ml.synthetic_dataset.make_sample (wide=True)",
+        generator="slicerheart_patch.physics_ml.synthetic_dataset.make_sample (wide=True)",
         seconds=time.time() - t0,
         index=index,
     )

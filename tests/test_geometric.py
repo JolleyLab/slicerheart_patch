@@ -5,11 +5,11 @@ import numpy as np
 import pytest
 from conftest import ANALYTIC_SHAPES, DEVELOPABLE_SHAPES, rigid_distance
 
-from slicerheart_patch_flattening.geometric import METHODS, flatten
-from slicerheart_patch_flattening.geometric.common import FlatResult, default_pins, pin_coordinates, rescale
-from slicerheart_patch_flattening.geometric.methods_extra import EXTRA_METHODS
-from slicerheart_patch_flattening.mesh import TriMesh
-from slicerheart_patch_flattening.metrics import distortion_metrics
+from slicerheart_patch.geometric import METHODS, flatten
+from slicerheart_patch.geometric.common import FlatResult, default_pins, pin_coordinates, rescale
+from slicerheart_patch.geometric.methods_extra import EXTRA_METHODS
+from slicerheart_patch.mesh import TriMesh
+from slicerheart_patch.metrics import distortion_metrics
 
 # free-boundary methods (expected to be isometric on a developable surface)
 FREE_BOUNDARY = [
@@ -231,7 +231,7 @@ def test_whole_library(library, method, metrics):
 
 def test_developabilize_reduces_curvature(sphere_cap):
     pytest.importorskip("torch")
-    from slicerheart_patch_flattening.geometric.developabilize import developabilize
+    from slicerheart_patch.geometric.developabilize import developabilize
 
     r = developabilize(sphere_cap, alpha=1e-5, max_iter=200)
     assert r["total_abs_K_after_deg"] < r["total_abs_K_before_deg"]

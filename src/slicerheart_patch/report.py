@@ -141,9 +141,7 @@ def write_report(
     out_pdf = out_pdf or os.path.join(eval_dir, "report.pdf")
     n_methods, n_shapes = df["method"].nunique(), df["shape"].nunique()
     title = title or f"Results of the benchmark (synthetic library, {n_shapes} shapes, all {n_methods} methods)"
-    meta = dict(
-        date=_dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), commit=_git_rev(), **_versions()
-    )
+    meta = dict(date=_dt.datetime.now(_dt.UTC).strftime("%Y-%m-%d %H:%M UTC"), commit=_git_rev(), **_versions())
     tables = summary_tables(df)
 
     # ------------------------------------------------------------------ markdown
@@ -253,5 +251,5 @@ def write_report(
             plt.close(fig)
         d = pdf.infodict()
         d["Title"] = title
-        d["Subject"] = f"slicerheart_patch_flattening benchmark, commit {meta['commit']}"
+        d["Subject"] = f"slicerheart_patch benchmark, commit {meta['commit']}"
     return out_md, out_pdf

@@ -3,9 +3,9 @@
 import numpy as np
 from conftest import euler_characteristic
 
-from slicerheart_patch_flattening.library import build_library, load_library, write_library
-from slicerheart_patch_flattening.library import generators as G
-from slicerheart_patch_flattening.library.build import shape_summary
+from slicerheart_patch.library import build_library, load_library, write_library
+from slicerheart_patch.library import generators as G
+from slicerheart_patch.library.build import shape_summary
 
 FAMILIES = {
     "control_developable",

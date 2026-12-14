@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from slicerheart_patch_flattening.geometric import flatten
-from slicerheart_patch_flattening.uncertainty import method_spread, refinement_sensitivity, rigid_align, subdivide
+from slicerheart_patch.geometric import flatten
+from slicerheart_patch.uncertainty import method_spread, refinement_sensitivity, rigid_align, subdivide
 
 
 def test_rigid_align():

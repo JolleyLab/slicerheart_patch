@@ -5,8 +5,8 @@ import os
 
 import pytest
 
-from slicerheart_patch_flattening.evaluate import run_benchmark
-from slicerheart_patch_flattening.report import summary_tables, write_report
+from slicerheart_patch.evaluate import run_benchmark
+from slicerheart_patch.report import summary_tables, write_report
 
 pytestmark = pytest.mark.benchmark
 

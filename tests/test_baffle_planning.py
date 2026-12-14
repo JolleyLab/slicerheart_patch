@@ -3,15 +3,15 @@
 import numpy as np
 import pytest
 
-from slicerheart_patch_flattening import vtk_api
-from slicerheart_patch_flattening.geometric.methods import flatten
-from slicerheart_patch_flattening.mapping import (
+from slicerheart_patch import vtk_api
+from slicerheart_patch.geometric.methods import flatten
+from slicerheart_patch.mapping import (
     map_points_to_pattern,
     map_points_to_surface,
     map_polyline_to_pattern,
 )
-from slicerheart_patch_flattening.metrics import distortion_metrics
-from slicerheart_patch_flattening.pattern import (
+from slicerheart_patch.metrics import distortion_metrics
+from slicerheart_patch.pattern import (
     build_pattern,
     flatten_with_relief_cuts,
     pattern_diameters,
@@ -22,7 +22,7 @@ from slicerheart_patch_flattening.pattern import (
     write_pattern_pdf,
     write_pattern_svg,
 )
-from slicerheart_patch_flattening.surface import resample_closed_curve, thicken, tps_patch_surface
+from slicerheart_patch.surface import resample_closed_curve, thicken, tps_patch_surface
 
 pytest.importorskip("shapely")
 

@@ -1,12 +1,12 @@
 # Report 2: wider exploration of geometric methods (17 methods x 30 shapes), darting and developabilization
 
-All figures referenced below are in `../docs/figures/`; the CSVs in `../results/` are from the same run
-(`python scripts/run_benchmark.py` regenerates everything, including `report.pdf`).
+All figures referenced below are in `../figures/`; the CSVs in `../results/` are from the same run
+(`python examples/run_benchmark.py` regenerates everything, including `report.pdf`).
 
 ## Second pass
 
 Six more methods were added in `geometric/methods_extra.py` and the benchmark re-run (17 methods x 30
-shapes, `results/` and `../docs/figures/` are from this run). Median over the 19 non-developable clinical
+shapes, `../results/` and `../figures/` are from this run). Median over the 19 non-developable clinical
 shapes:
 
 | method | family | max stretch | min stretch | edge err p95 | boundary edge err max | suture mismatch | area err | shapes with folds |
@@ -56,5 +56,5 @@ Recommendation after both passes: ARAP as the default template (symmetric Dirich
 fallback), `lscm_perimeter` or CETM offered as "suture-exact" variants with the interior stretch map shown,
 darting when the suture mismatch exceeds a threshold, and developabilization offered at design time.
 
-![dorv_tunnel_04 second pass](../docs/figures/dorv_tunnel_04.png)
+![dorv_tunnel_04 second pass](../figures/dorv_tunnel_04.png)
 

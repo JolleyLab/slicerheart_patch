@@ -3,9 +3,9 @@
 import numpy as np
 import pytest
 
-from slicerheart_patch_flattening.geometric.common import count_flips
-from slicerheart_patch_flattening.mesh import TriMesh
-from slicerheart_patch_flattening.metrics import (
+from slicerheart_patch.geometric.common import count_flips
+from slicerheart_patch.mesh import TriMesh
+from slicerheart_patch.metrics import (
     KEY_METRICS,
     TOL_ABS_MM,
     TOL_REL,

@@ -1,6 +1,6 @@
 """Reading the sharded dataset and serving it to PyTorch.
 
-    from slicerheart_patch_flattening.neural.dataset_io import BaffleDataset, load_shards
+    from slicerheart_patch.neural.dataset_io import BaffleDataset, load_shards
     recs = load_shards(["shard_00.zip", "shard_01.zip"])            # or extracted directories
     ds = BaffleDataset(recs, split="train")                          # featurised, cached in RAM
     loader = torch.utils.data.DataLoader(ds, batch_size=64, shuffle=True, num_workers=4)

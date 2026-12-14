@@ -27,7 +27,7 @@ not a finished model.
 
 ## Results
 
-![feasibility](../docs/figures/neural_surrogate_feasibility.png)
+![feasibility](../figures/neural_surrogate_feasibility.png)
 
 | | outline error vs ARAP (mm) |
 |---|---|
@@ -43,7 +43,7 @@ Per-shape RMS error of the n_train = 2200 model on the 390 test shapes: median *
 caps 0.05 mm median, TPS baffles 0.13, trousers 0.15, tunnels 0.23. The target residual it has to
 predict is 1.5 mm median (21 mm max), so the model removes about 90 % of the projection error.
 Auxiliary suture-mismatch prediction: MAE 0.47 mm. Inference 4 ms per patch (CPU) vs 70-100 ms
-for ARAP and 30-300 s for the physics inverse. Numbers in `results/neural_surrogate_feasibility.json`.
+for ARAP and 30-300 s for the physics inverse. Numbers in `../results/neural_surrogate_feasibility.json`.
 
 ## Reading of the results
 

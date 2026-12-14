@@ -1,15 +1,15 @@
 # Tests
 
-    uv sync --extra dev
-    uv run -m pytest                                   # everything (about 30 s)
-    uv run -m pytest -m "not physics"                  # without the Warp membrane track
-    uv run -m pytest -m "not dataset and not benchmark" # only the flattening algorithms and metrics
-
-`pip install -e ".[test]"` and `python -m pytest` still work in place of the uv commands.
+    pip install -e ".[test]"
+    python -m pytest                                   # everything (about 45 s)
+    python -m pytest -m "not physics"                  # without the Warp membrane track
+    python -m pytest -m "not dataset and not benchmark" # only the flattening algorithms and metrics
 
 All tests run on synthetic shapes: analytic surfaces of known curvature (a half cylinder and a
 cone, which are developable; a sphere cap and a saddle, which are not; a flat disk) and the
-30-shape synthetic baffle library. No data is downloaded. Tests that need an optional package
+30-shape synthetic baffle library. No data is downloaded; the only data files are the 100-sample
+slice of the synthetic dataset in `tests/fixtures/sample_100/`. `tests/clinical/` is the place for
+clinical cases (none is committed). Tests that need an optional package
 are skipped when it is missing: `warp-lang` (marker `physics`), `libigl` (the LSCM cross-check;
 no wheels for Python 3.13 yet), `torch` (developabilization and the dataset loader).
 
@@ -39,12 +39,12 @@ improvement, refinement sensitivity, the Hencky error) through the `metrics` fix
 metric may not get worse than its baseline by more than 5 % (relative, plus a small absolute
 floor for near-zero values), so a change that stays inside a test's hard limit but degrades a
 method still fails. The values of each run are written to `.test-reports/latest.json` at the
-repository root (ignored by git; the `SLICERHEART_PATCH_FLATTENING_TEST_REPORT_DIR` environment
+repository root (ignored by git; the `SLICERHEART_PATCH_TEST_REPORT_DIR` environment
 variable sets another folder).
 
-    uv run -m pytest                       # compare with the baseline
-    uv run -m pytest --update-baseline     # accept the current values as the new baseline
-    uv run -m pytest --metrics-tolerance 0.02
+    python -m pytest                       # compare with the baseline
+    python -m pytest --update-baseline     # accept the current values as the new baseline
+    python -m pytest --metrics-tolerance 0.02
 
 When a change improves a metric the comparison passes; run with `--update-baseline` and commit
 the new baseline so the improvement is protected too. Metrics of skipped tests are left
@@ -54,8 +54,9 @@ artifact, so platform differences can be compared by hand.
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs the tests on every push to `main`, every pull request and on
-demand: Python 3.10, 3.12 and 3.13 on Ubuntu, 3.12 on Windows and macOS, and 3.12 with the VTK
-version pinned for the current 3D Slicer release. The jobs install from `uv.lock`. A separate
+demand: Python 3.12 and 3.13 on Ubuntu, 3.12 on Windows and macOS, and 3.12 with the VTK
+version pinned for the current 3D Slicer release. The jobs install the package with pip (`pip install ".[test]"`), so they get the latest
+versions of the dependencies. A separate
 job runs the quick benchmark (6 shapes x 4 methods) and attaches its report, and a `lint` job
-runs pre-commit (Ruff, typos). The full benchmark and the dataset generation
+runs pre-commit (Ruff, typos) and a `build` job builds the sdist and the wheel. The full benchmark and the dataset generation
 have their own on-demand workflows.

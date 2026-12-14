@@ -7,12 +7,12 @@ import pytest
 
 wp = pytest.importorskip("warp")
 
-from slicerheart_patch_flattening.geometric import flatten
-from slicerheart_patch_flattening.library import generators as G
-from slicerheart_patch_flattening.mesh import TriMesh
-from slicerheart_patch_flattening.metrics import distortion_metrics
-from slicerheart_patch_flattening.physics_ml.inverse import InverseTemplate, inflate, uniform_unload
-from slicerheart_patch_flattening.physics_ml.warp_membrane import MMHG_TO_MPA, Material, WarpMembrane
+from slicerheart_patch.geometric import flatten
+from slicerheart_patch.library import generators as G
+from slicerheart_patch.mesh import TriMesh
+from slicerheart_patch.metrics import distortion_metrics
+from slicerheart_patch.physics_ml.inverse import InverseTemplate, inflate, uniform_unload
+from slicerheart_patch.physics_ml.warp_membrane import MMHG_TO_MPA, Material, WarpMembrane
 
 pytestmark = pytest.mark.physics
 

@@ -1,4 +1,4 @@
-# physics_ml
+# Physics track (`slicerheart_patch.physics_ml`)
 
 Differentiable membrane / thin-shell model in NVIDIA Warp with pressure and material models,
 the forward (inflation) problem and the adjoint inverse (template from a loaded target).

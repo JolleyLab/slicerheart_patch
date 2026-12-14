@@ -436,7 +436,7 @@ def write_pattern_pdf(path: str, pat: Pattern):
         f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {W:.3f} {H:.3f}] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>".encode(),
         b"<< /Length " + str(len(content)).encode() + b" >>\nstream\n" + content + b"\nendstream",
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
-        f"<< /Title ({_pdf_text(pat.title)}) /Producer (slicerheart_patch_flattening) >>".encode("latin-1"),
+        f"<< /Title ({_pdf_text(pat.title)}) /Producer (slicerheart_patch) >>".encode("latin-1"),
     ]
     data = b"%PDF-1.4\n"
     offsets = []

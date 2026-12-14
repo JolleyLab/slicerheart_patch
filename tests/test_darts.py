@@ -3,14 +3,14 @@
 import numpy as np
 from conftest import euler_characteristic
 
-from slicerheart_patch_flattening.geometric import flatten
-from slicerheart_patch_flattening.geometric.darts import (
+from slicerheart_patch.geometric import flatten
+from slicerheart_patch.geometric.darts import (
     cut_mesh_along_path,
     flatten_with_darts,
     recommend_darts,
     smoothed_curvature,
 )
-from slicerheart_patch_flattening.metrics import distortion_metrics
+from slicerheart_patch.metrics import distortion_metrics
 
 
 def test_smoothed_curvature(sphere_cap, half_cylinder):
