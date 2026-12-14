@@ -3,7 +3,7 @@
 All solvers share the signature ``solver(mesh, **kw) -> FlatResult`` and are
 registered in ``METHODS`` so the evaluation harness can loop over them. Each
 docstring states what the method preserves, what it sacrifices, and where it
-comes from; see REFERENCES.md for the verified bibliography.
+comes from; see docs/REFERENCES.md for the verified bibliography.
 
 Summary of the family (what is minimised):
 

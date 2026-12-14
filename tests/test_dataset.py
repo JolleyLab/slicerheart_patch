@@ -11,17 +11,17 @@ import sys
 import numpy as np
 import pytest
 
-from slicerheart_patch_flattening.neural.dataset_io import load_shards, split_of
+from slicerheart_patch.neural.dataset_io import load_shards, split_of
 
 pytestmark = pytest.mark.dataset
 
 HERE = os.path.dirname(__file__)
-SAMPLE_100 = os.path.join(HERE, "..", "slicerheart_patch_flattening", "neural", "data", "sample_100")
-GENERATE_SCRIPT = os.path.join(HERE, "..", "scripts", "generate_dataset.py")
+SAMPLE_100 = os.path.join(HERE, "fixtures", "sample_100")
+GENERATE_SCRIPT = os.path.join(HERE, "..", "examples", "generate_dataset.py")
 
 
 def test_make_dataset(tmp_path):
-    from slicerheart_patch_flattening.physics_ml.synthetic_dataset import make_dataset
+    from slicerheart_patch.physics_ml.synthetic_dataset import make_dataset
 
     idx = make_dataset(3, str(tmp_path / "ds"), seed=1, h=1.3)
     assert len(idx) == 3 and os.path.exists(tmp_path / "ds" / "sample_000002.npz")
@@ -60,7 +60,7 @@ def test_sample_shard_and_splits():
 
 def test_torch_dataset():
     pytest.importorskip("torch")
-    from slicerheart_patch_flattening.neural.dataset_io import BaffleDataset
+    from slicerheart_patch.neural.dataset_io import BaffleDataset
 
     ds = BaffleDataset(load_shards([SAMPLE_100], limit=5))
     assert len(ds) == 5

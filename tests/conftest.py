@@ -13,9 +13,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from slicerheart_patch_flattening.library import build_library
-from slicerheart_patch_flattening.library import generators as G
-from slicerheart_patch_flattening.mesh import TriMesh
+from slicerheart_patch.library import build_library
+from slicerheart_patch.library import generators as G
+from slicerheart_patch.mesh import TriMesh
 
 # target edge length (mm) of the analytic test shapes: coarse enough for a fast run,
 # fine enough for sub-percent isometry checks
@@ -164,7 +164,7 @@ def transformed(mesh, matrix):
 
 def rigid_distance(uv, ref, allow_reflection=True):
     """Max vertex distance between two templates after the best rigid alignment of uv onto ref."""
-    from slicerheart_patch_flattening.uncertainty import rigid_align
+    from slicerheart_patch.uncertainty import rigid_align
 
     d = np.abs(rigid_align(uv, ref) - ref).max()
     if allow_reflection:
@@ -196,9 +196,7 @@ def euler_characteristic(mesh):
 
 METRICS_DIR = Path(__file__).parent / "metrics"
 BASELINE_PATH = METRICS_DIR / "baseline.json"
-REPORT_DIR = Path(
-    os.environ.get("SLICERHEART_PATCH_FLATTENING_TEST_REPORT_DIR", Path(__file__).parent.parent / ".test-reports")
-)
+REPORT_DIR = Path(os.environ.get("SLICERHEART_PATCH_TEST_REPORT_DIR", Path(__file__).parent.parent / ".test-reports"))
 LATEST_PATH = REPORT_DIR / "latest.json"
 
 

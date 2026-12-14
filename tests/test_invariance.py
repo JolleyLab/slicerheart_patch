@@ -5,9 +5,9 @@ import numpy as np
 import pytest
 from conftest import WORLD_TRANSFORMS, rigid_distance, transformed
 
-from slicerheart_patch_flattening.geometric import flatten
-from slicerheart_patch_flattening.mesh import TriMesh
-from slicerheart_patch_flattening.metrics import distortion_metrics
+from slicerheart_patch.geometric import flatten
+from slicerheart_patch.mesh import TriMesh
+from slicerheart_patch.metrics import distortion_metrics
 
 METHODS = [
     "lscm",

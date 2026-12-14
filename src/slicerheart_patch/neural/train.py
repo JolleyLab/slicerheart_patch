@@ -1,6 +1,6 @@
 """Train / evaluate the outline surrogate; scaling study over training-set size.
 
-    python -m slicerheart_patch_flattening.neural.train --data dir1 dir2 --out output/surrogate \
+    python -m slicerheart_patch.neural.train --data dir1 dir2 --out output/surrogate \
         --sizes 250 500 1000 2000 --epochs 80
 
 Reports, per training-set size: test outline RMS / max error vs the ARAP label (mm),

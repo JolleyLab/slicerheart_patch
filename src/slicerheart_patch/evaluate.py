@@ -1,6 +1,6 @@
 """Benchmark harness: every shape x every method -> metrics table, figures, templates.
 
-Usage (CLI):  python -m slicerheart_patch_flattening.evaluate --library output/synthetic_library --out output/eval
+Usage (CLI):  python -m slicerheart_patch.evaluate --library output/synthetic_library --out output/eval
 Programmatic: run_benchmark(shapes, methods, out_dir)
 
 Outputs

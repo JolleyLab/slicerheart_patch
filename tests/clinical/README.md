@@ -3,7 +3,7 @@
 Real patient-derived patch / baffle surfaces go here, one sub-folder per case:
 
 ```
-clinical_baffles/
+tests/clinical/
   README.md
   manifest.json              # optional: list of cases with family + notes (same schema as synthetic manifest)
   case_001/
@@ -18,6 +18,6 @@ Requirements for a surface to be usable by the flattening library:
   (non-thickened) baffle model from the Baffle Planner, not the extruded one.
 - units in mm, patient coordinate frame is irrelevant (methods are rigid-motion invariant).
 
-Loading: `slicerheart_patch_flattening.clinical.load_clinical_cases("clinical_baffles")`
+Loading: `slicerheart_patch.clinical.load_clinical_cases("tests/clinical")`
 returns the same `TriMesh` objects as the synthetic library, so `evaluate.run_benchmark` can be
 pointed at this folder without changes. No clinical data is committed yet.

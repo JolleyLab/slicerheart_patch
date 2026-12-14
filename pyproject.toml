@@ -1,13 +1,30 @@
 [build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.27", "hatch-vcs>=0.4"]
+build-backend = "hatchling.build"
 
 [project]
-name = "slicerheart_patch_flattening"
-version = "0.4.0"
-description = "Patch/baffle flattening algorithms and evaluation harness for SlicerHeart virtual surgical planning"
+name = "slicerheart_patch"
+dynamic = ["version"]
+description = "Flattening of 3D surgical patch and baffle surfaces into 2D cut templates (flattening methods, distortion metrics, darting, template export) by the SlicerHeart project"
 readme = "README.md"
-requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "SlicerHeart developers" }]
+keywords = ["surgical planning", "patch", "baffle", "surface flattening", "mesh parameterization", "congenital heart disease", "3D Slicer", "SlicerHeart"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+# vtk has no version bound: 3D Slicer registers its own VTK build with pip, which satisfies the
+# requirement, and a bound that this build does not meet would make pip install the vtk wheel over it.
 dependencies = ["numpy", "scipy", "vtk", "matplotlib", "pandas", "shapely", "pygeodesic", "tabulate"]
 
 [project.optional-dependencies]
@@ -16,16 +33,27 @@ physics = ["warp-lang"]                     # physics_ml: Warp membrane, forward
 ml = ["torch"]                              # geometric/developabilize, neural surrogate
 itk = ["itk"]                               # optional ITK mesh I/O helpers
 # What the tests need. Ruff is not listed: it runs through pre-commit.
-dev = ["pytest>=7", "warp-lang", "libigl; python_version < '3.13'"]
-# The earlier name of the dev extra, kept so that existing "pip install .[test]" commands work.
 test = ["pytest>=7", "warp-lang", "libigl; python_version < '3.13'"]
 
 [project.urls]
-Homepage = "https://github.com/JolleyLab/slicerheart_patch_flattening"
-Issues = "https://github.com/JolleyLab/slicerheart_patch_flattening/issues"
+Homepage = "https://github.com/JolleyLab/slicerheart_patch"
+Issues = "https://github.com/JolleyLab/slicerheart_patch/issues"
 
-[tool.setuptools.packages.find]
-include = ["slicerheart_patch_flattening*"]
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.version.raw-options]
+local_scheme = "no-local-version"
+# Only version tags (v0.5.0) set the version; the dataset release tags (dataset-v1) do not.
+git_describe_command = ["git", "describe", "--dirty", "--tags", "--long", "--match", "v[0-9]*"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "examples", "docs", "README.md", "LICENSE"]
+# The figures, CSVs and the trained model of the committed benchmark run stay in the repository only.
+exclude = ["docs/figures", "docs/results"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/slicerheart_patch"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -85,7 +113,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["slicerheart_patch_flattening"]
+known-first-party = ["slicerheart_patch"]
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]

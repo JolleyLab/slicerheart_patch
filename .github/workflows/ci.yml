@@ -17,18 +17,18 @@ concurrency:
 
 jobs:
   lint:
-    name: Lint (Ruff, spelling, lockfile)
+    name: Lint (Ruff, spelling)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
-      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e  # v10.3.2
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
-          version: "0.13.6"
-      - name: Check uv lockfile
-        run: uv lock --check
+          python-version: "3.12"
       - name: Ruff, spelling and file checks
-        run: uvx pre-commit run --all-files --show-diff-on-failure
+        run: |
+          python -m pip install --upgrade pip pre-commit
+          pre-commit run --all-files --show-diff-on-failure
 
   test:
     name: Python ${{ matrix.python-version }} on ${{ matrix.os }}${{ matrix.vtk != 'latest' && format(' (VTK {0})', matrix.vtk) || '' }}
@@ -38,7 +38,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        python-version: ["3.10", "3.12", "3.13"]
+        python-version: ["3.12", "3.13"]
         vtk: ["latest"]
         include:
           - os: windows-latest
@@ -53,33 +53,32 @@ jobs:
             python-version: "3.12"
             vtk: "9.6.2"
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
-
-      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e  # v10.3.2
+      # the whole history, so that the package version is derived from the last version tag
+      - uses: actions/checkout@v6
         with:
-          version: "0.13.6"
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
           python-version: ${{ matrix.python-version }}
 
-      # The package versions come from uv.lock; the Python version comes from the matrix
-      # (setup-uv sets UV_PYTHON), not from .python-version.
       - name: Install package with test dependencies
-        run: uv sync --locked --extra dev
-
-      # Replaces the locked VTK in the environment; the later steps use --no-sync to keep it.
-      - name: Install the pinned VTK
-        if: matrix.vtk != 'latest'
-        run: uv pip install "vtk==${{ matrix.vtk }}"
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ".[test]" ${{ matrix.vtk != 'latest' && format('vtk=={0}', matrix.vtk) || '' }}
 
       - name: Run tests
-        run: uv run --no-sync -m pytest -v --durations=10
+        run: python -m pytest -v --durations=10
 
       # the metrics recorded on this platform, to compare with the baseline and other platforms by hand
+      # (the folder name starts with a dot, and upload-artifact leaves out hidden files and folders by default)
       - name: Upload recorded metrics
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        uses: actions/upload-artifact@v4
         with:
           name: metrics-py${{ matrix.python-version }}-${{ matrix.os }}${{ matrix.vtk != 'latest' && format('-vtk{0}', matrix.vtk) || '' }}
           path: .test-reports/latest.json
+          include-hidden-files: true
           retention-days: 14
 
   benchmark-smoke:
@@ -87,15 +86,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
-      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e  # v10.3.2
+      - uses: actions/checkout@v6
         with:
-          version: "0.13.6"
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
       - name: Install
-        run: uv sync --locked --extra dev
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ".[test]"
       - name: Run the quick benchmark (report.md + report.pdf)
-        run: uv run --no-sync scripts/run_benchmark.py --out output/benchmark_quick --quick
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        run: python examples/run_benchmark.py --out output/benchmark_quick --quick
+      - uses: actions/upload-artifact@v4
         with:
           name: benchmark-quick
           path: |
@@ -103,3 +106,20 @@ jobs:
             output/benchmark_quick/report.pdf
             output/benchmark_quick/eval/*.csv
           retention-days: 14
+
+  build:
+    name: Build sdist and wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build and check the distributions
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          python -m twine check dist/*

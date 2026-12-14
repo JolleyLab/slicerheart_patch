@@ -1,6 +1,6 @@
 """Loader for real (clinical) baffle surfaces, placeholder until cases are added.
 
-Expected layout (see clinical_baffles/README.md): one folder per case holding the
+Expected layout (see tests/clinical/README.md): one folder per case holding the
 thin baffle surface exported from the Baffle Planner (.vtp/.stl/.obj/.ply) and
 optional Slicer markups JSON files for the fixed points and boundary curve.
 """
@@ -27,7 +27,7 @@ def _read_markups_points(path: str) -> np.ndarray:
     return np.asarray(pts, dtype=float).reshape(-1, 3)
 
 
-def load_clinical_cases(root: str = "clinical_baffles") -> list[TriMesh]:
+def load_clinical_cases(root: str = "tests/clinical") -> list[TriMesh]:
     """Return TriMesh objects for every case folder containing a surface file."""
     cases = []
     for case_dir in sorted(glob.glob(os.path.join(root, "*"))):

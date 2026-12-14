@@ -21,12 +21,6 @@ repos:
         args: [--fix] # Apply fixes to resolve lint violations.
       # Run the formatter.
       - id: ruff-format
-  - repo: https://github.com/astral-sh/uv-pre-commit
-    # uv version.
-    rev: 0.13.6
-    hooks:
-      # Update the uv lockfile
-      - id: uv-lock
   - repo: https://github.com/crate-ci/typos
     rev: v1.51.0
     hooks:
@@ -34,4 +28,4 @@ repos:
         args: []
         # A list of citations: surnames and journal abbreviations. pre-commit passes
         # file names, so the exclusion in pyproject.toml does not apply here.
-        exclude: ^REFERENCES\.md$
+        exclude: ^docs/REFERENCES\.md$

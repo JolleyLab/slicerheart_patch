@@ -1,6 +1,6 @@
 # Report 1: geometric flattening methods, first benchmark pass (11 methods x 30 shapes)
 
-All figures referenced below are in `../docs/figures/`. Note: the CSVs in `../results/` and the figures are from the
+All figures referenced below are in `../figures/`. Note: the CSVs in `../results/` and the figures are from the
 second, 17-method pass (Report 2); the first-pass numbers below are a subset of the same shapes and methods.
 
 ## Methods compared
@@ -91,23 +91,23 @@ What this says so far:
 
 The 30-shape synthetic library, coloured by Gaussian curvature (saddle vs dome):
 
-![library](../docs/figures/library_gallery.png)
+![library](../figures/library_gallery.png)
 
 Per-shape figures: 3D shape, then LSCM, ARAP, membrane, CETM and suture-held membrane templates
 coloured by principal stretch sigma_1 (blue compression, red tension), and the ARAP template
 after the recommended darts/gussets (opened wedges):
 
-![bp_tps_dorv_04](../docs/figures/bp_tps_dorv_04.png)
-![papvr_baffle_05](../docs/figures/papvr_baffle_05.png)
-![mustard_trouser_03](../docs/figures/mustard_trouser_03.png)
-![ctrl_spherecap_r12](../docs/figures/ctrl_spherecap_r12.png)
+![bp_tps_dorv_04](../figures/bp_tps_dorv_04.png)
+![papvr_baffle_05](../figures/papvr_baffle_05.png)
+![mustard_trouser_03](../figures/mustard_trouser_03.png)
+![ctrl_spherecap_r12](../figures/ctrl_spherecap_r12.png)
 
 Summary across the library, one box per method and family (log scale where the spread is large):
 
-![edge error p95](../docs/figures/summary_edge_p95.png)
-![suture mismatch](../docs/figures/summary_suture_mismatch.png)
-![max stretch](../docs/figures/summary_stretch_Linf.png)
-![suture mismatch vs curvature](../docs/figures/suture_vs_curvature.png)
+![edge error p95](../figures/summary_edge_p95.png)
+![suture mismatch](../figures/summary_suture_mismatch.png)
+![max stretch](../figures/summary_stretch_Linf.png)
+![suture mismatch vs curvature](../figures/suture_vs_curvature.png)
 
 A full run writes one figure per shape to `output/eval/figures/`.
 

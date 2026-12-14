@@ -17,7 +17,6 @@ Say how the change was checked, in enough detail that a reviewer can repeat it.
 
 ## Checklist
 
-- [ ] `uvx pre-commit run --all-files` passes.
-- [ ] `uv run -m pytest` passes locally.
-- [ ] If dependencies changed, `uv.lock` is updated in the same pull request.
+- [ ] `pre-commit run --all-files` passes.
+- [ ] `python -m pytest` passes locally.
 - [ ] The change is focused, and every commit is signed off (`git commit -s`).
