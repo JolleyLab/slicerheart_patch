@@ -1,4 +1,7 @@
-"""slicerheart_patch: 3D patch -> 2D template flattening for surgical planning.
+"""slicerheart_patch: algorithms for surgical patch and baffle planning.
+
+Baffle surface generation (surface), 3D patch -> 2D template flattening (geometric, pipeline),
+relief cuts and cut patterns (pattern), and the VTK interface (vtk_api).
 
 Default method: ARAP (see pipeline.flatten_recommended and README "Recommendation").
 """

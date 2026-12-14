@@ -2,15 +2,27 @@
 
 [![PyPI](https://img.shields.io/pypi/v/slicerheart_patch)](https://pypi.org/project/slicerheart_patch/)
 
-Flattening of 3D surgical patch and baffle surfaces into 2D cut templates, with error metrics,
-darting and template export, for [SlicerHeart](https://github.com/SlicerHeart/SlicerHeart)
-virtual surgical planning (DORV baffles, Mustard/Senning baffles, PAPVR baffles, vascular patches).
+Algorithms for planning surgical patches and baffles, for
+[SlicerHeart](https://github.com/SlicerHeart/SlicerHeart) virtual surgical planning (DORV baffles,
+Mustard/Senning baffles, PAPVR baffles, vascular patches). The package covers the steps from the
+planned suture line to the piece of material that is cut in the operating room:
+
+1. **Surface**: generate the 3D baffle surface from a closed suture line and optional interior points.
+2. **Flattening**: unfold the 3D surface into a 2D template, with metrics of how much the material
+   must stretch.
+3. **Relief cuts**: propose darts and gussets where the surface is too curved to flatten well, or
+   apply cuts chosen by the user.
+4. **Cut pattern**: carry landmarks and guide curves from the 3D surface onto the template, add the
+   suture margin and the diameters, and write the pattern at 1:1 scale as SVG, DXF or PDF.
+
+It has no dependency on 3D Slicer: the inputs and outputs are NumPy arrays and `vtkPolyData`.
 
 <img width="789" height="732" alt="Screenshot 2026-10-30 at 7 29 29 PM" src="https://github.com/user-attachments/assets/1f077f12-2875-4f0d-8c6b-1ba0a5267b12" />
 
 https://github.com/user-attachments/assets/6743556b-2460-4e40-983a-345ef8f40174
 
-Three approaches live in one package ([src/slicerheart_patch](src/slicerheart_patch)):
+Flattening is the most studied step. Three approaches to it live in the package
+([src/slicerheart_patch](src/slicerheart_patch)):
 
 | folder | approach | status |
 |---|---|---|
@@ -23,14 +35,27 @@ Study results are in [`docs/reports/`](docs/reports/); the summary comparing the
 
 ## Features
 
+Surface, relief cuts and cut pattern:
+
+- Baffle surface generation (`surface.py`): the thin-plate-spline surface of the SlicerHeart Baffle Planner (Vigil et al. 2021) from a closed curve and surface points, keeping every rim point; thickening into a closed shell
+- Relief cuts (`pattern.py`): cuts proposed at places of concentrated curvature, only when the uncut pattern stretches too much (95th-percentile edge length error above 8 % by default), or given by the user as a rim point and a tip point; the rim opening and the opening angle of each cut are reported
+- Mapping (`mapping.py`): points and curves carried between the 3D surface and the template, in both directions
+- Cut pattern (`pattern.py`): outline with suture margin, landmarks, guide curves, major and minor diameter and relief cuts, written at 1:1 scale as SVG, DXF (one layer per element) and a dependency-free PDF
+- Templates are not mirrored: the template is seen from the side that the surface normals point to
+
+Flattening:
+
 - 17 flattening methods behind one interface, `flatten(mesh, method)`; `flatten_recommended(mesh)` runs the default (ARAP), computes the metrics and proposes darts/gussets when needed
 - Metrics that matter for a cut template: principal stretches, edge and suture-line length errors, cumulative suture-line mismatch (mm), template length/width vs exact geodesics, fold-overs, developability
 - Uncertainty: inter-method outline spread, mesh-refinement sensitivity
 - Darting: curvature-driven dart/gusset proposal, mesh slit, re-flatten
 - Developabilization: nearest developable baffle with the suture line fixed
 - Template export at 1:1 mm as SVG, DXF (laser cutter) and PDF, with suture-bite offset
+
+Data, interface and evaluation:
+
 - Synthetic library of 30 pediatric baffle shapes, a random generator, and dataset v1 (100 k samples with ARAP/LSCM labels and physics-labelled shards, published as release assets; `examples/generate_dataset.py`)
-- `vtk_api.flatten_polydata()`: the VTK interface (open `vtkPolyData` in, flattened `vtkPolyData` with stretch arrays out)
+- `vtk_api`: the VTK interface. `flatten_polydata()` takes an open `vtkPolyData` and returns the flattened `vtkPolyData` with stretch arrays; `flatten_polydata_with_cuts()` does the same for a surface slit along relief cuts
 - Benchmark script with Markdown/PDF report; tests run on every pull request
 
 ## Installation
@@ -58,6 +83,22 @@ export.write_svg("template.svg", outline, "baffle", suture_offset_mm=1.0)  # als
 uv = flatten(mesh, "cetm").uv  # any other method: lscm, membrane_stvk, cetm, ...
 ```
 
+From a suture line to a cut pattern:
+
+```python
+from slicerheart_patch import pattern, vtk_api
+from slicerheart_patch.surface import tps_patch_surface
+
+surface = tps_patch_surface(curve_points, surface_points)  # vtkPolyData from (n, 3) and (m, 3) arrays, mm
+mesh = vtk_api.surface_mesh(surface)
+cuts = pattern.propose_relief_cuts(mesh)  # empty when the surface flattens well without cuts
+cut_mesh, uv, original_ids, applied = pattern.flatten_with_relief_cuts(mesh, cuts)
+pat = pattern.build_pattern(
+    cut_mesh, uv, cuts=applied, landmarks_world={"L1": point_1}, suture_margin_mm=2.0, title="baffle"
+)
+pattern.write_pattern_pdf("pattern.pdf", pat)  # also write_pattern_svg, write_pattern_dxf
+```
+
 From any VTK pipeline:
 
 ```python
@@ -79,6 +120,9 @@ python examples/generate_dataset.py --out output/dataset --shard 0 --n 10000 --w
 
 | module | content |
 |---|---|
+| `surface.py` | baffle surface from a closed curve and surface points (thin-plate spline), thickening |
+| `pattern.py` | relief cuts (proposed or user-defined), `Pattern`, `build_pattern`, SVG/DXF/PDF pattern writers |
+| `mapping.py` | points and curves between the 3D surface and the template |
 | `mesh.py` | `TriMesh`: numpy V/F, boundary loop, angle defects, geodesics (pygeodesic), VTK I/O |
 | `geometric/methods.py`, `methods_extra.py` | pca_projection, tutte, harmonic, mean_value, lscm (+edge/perimeter scaling), asap, arap, arap_hybrid, spring, membrane_stvk, symmetric_dirichlet, membrane_suture, bff_lite, cetm, exp_map |
 | `geometric/darts.py` | dart/gusset proposal, mesh cut, `flatten_with_darts` |
@@ -116,7 +160,7 @@ pre-commit run --all-files     # Ruff lint and format, typos (pip install pre-co
 About 200 tests run in half a minute on synthetic shapes (analytic surfaces of known curvature
 and the synthetic library): isometry on developable surfaces, invariance to the world coordinate
 system and mesh ordering, metrics on flattenings with known distortion, darts, the VTK entry
-point, template export, and the Warp membrane track against closed-form energies and Hencky's
+point, template export, baffle surface generation, relief cuts and cut patterns, and the Warp membrane track against closed-form energies and Hencky's
 pressurised membrane. Distortion numbers are also compared with `tests/metrics/baseline.json`
 so a method cannot silently get worse; see [tests/README.md](tests/README.md).
 

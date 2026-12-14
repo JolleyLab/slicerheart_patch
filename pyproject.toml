@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "slicerheart_patch"
 dynamic = ["version"]
-description = "Flattening of 3D surgical patch and baffle surfaces into 2D cut templates (flattening methods, distortion metrics, darting, template export) by the SlicerHeart project"
+description = "Algorithms for surgical patch and baffle planning (baffle surface generation, flattening into 2D cut patterns, relief cuts, distortion metrics, pattern export) by the SlicerHeart project"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
